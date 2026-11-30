@@ -17,3 +17,28 @@ export function buildExtractionPrompt(chunkText: string): string {
 export function buildRetryPrompt(chunkText: string): string {
   return `${buildExtractionPrompt(chunkText)}\n${RETRY_INSTRUCTION}`;
 }
+
+export interface CrossPagePromptPair {
+  pairId: string;
+  entityA: string;
+  entityB: string;
+  snippets: ReadonlyArray<{ snippetId: string; text: string }>;
+}
+
+const CROSS_PAGE_RULES = [
+  'You label relations between pairs of entities using only the numbered snippets below.',
+  'Allowed labels: employed-by, member-of, family, business-partner, met-with, communicated-with, mentioned-together, none.',
+  'For each pair, cite the exact snippetId supporting the label. If no relation is supported, use "none".',
+  'Return JSON matching the schema.'
+];
+
+/** Design 5.5 cross-page pair-labeling prompt (R6.3). */
+export function buildCrossPagePrompt(pairs: readonly CrossPagePromptPair[]): string {
+  const blocks = pairs.map((p) => {
+    const lines = [`PAIR ${p.pairId}: ${p.entityA} <-> ${p.entityB}`];
+    for (const s of p.snippets) lines.push(`  [${s.snippetId}] ${s.text}`);
+    return lines.join('\n');
+  });
+  return [...CROSS_PAGE_RULES, '', ...blocks].join('\n');
+}
+

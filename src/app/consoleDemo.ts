@@ -75,7 +75,7 @@ export interface DemoRunDeps {
   model: GenerateLike;
   env: () => Env;
   /** Called after each chunk (and at run completion) so GraphView grows incrementally (R8.7). */
-  onGraphUpdate?: (graph: Graph) => void;
+  onGraphUpdate?: (graph: Graph, mentions: ExtractionResult['mentions']) => void;
 }
 
 /** Runs runExtraction (local route only, cloud disabled) on an indexed document, then builds the payload. */
@@ -84,7 +84,7 @@ export async function runConsoleDemo(doc: { docId: string; pageTexts: PageText[]
   const emitGraph = (mentions: ExtractionResult['mentions'], relations: ExtractionResult['relations']): void => {
     if (!deps.onGraphUpdate) return;
     const entities = buildEntities(mentions, { cfg });
-    deps.onGraphUpdate(toGraph(entities, mentions, relations));
+    deps.onGraphUpdate(toGraph(entities, mentions, relations), mentions);
   };
   const result = await runExtraction(
     { docId: doc.docId, sensitivity: 'public', pages: doc.pageTexts, chunks: doc.chunkList },

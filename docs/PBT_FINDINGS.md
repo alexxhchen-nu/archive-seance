@@ -34,6 +34,20 @@ design section 7.6 plus the R7.8 verdict cap), the router properties in
 - Spec impact: design 7.3 describes the greedy variant and should be reworded. See the PR
   description; this is a question for Alex, the design file was not edited.
 
+## Finding 2: adjacent SSN + Luhn card number broke `redact` idempotence (T25)
+
+- Found by: `redact properties > is strictly idempotent` (`test/property/privacy/redact.property.test.ts`,
+  seed `-1307873494`, failed after 28 runs, shrunk 2 times).
+- Failing input (shrunk): `"123-45-6789 4532-0151-1283-0366"`.
+- Wrong behavior: the first pass returned `"[ID] 4532-0151-1283-0366"` (missing the valid Luhn card
+  number), and the second pass returned `"[ID] [ACCOUNT]"`.
+- Cause: the initial `LUHN_CANDIDATE_RE` (`/\b(?:\d[\s-]?){12,18}\d\b/g`) ran before `SSN_RE` and
+  matched 19 digits spanning across the space from the SSN into the card number, failed Luhn, and
+  advanced past the start of the card number so the card was skipped on pass 1.
+- Fix: `src/privacy/redact.ts` now runs `SSN_RE` before `LUHN_CANDIDATE_RE` and constrains
+  `LUHN_CANDIDATE_RE` to bare 13–19 digit runs or standard card groupings. The shrunk input is kept
+  as a regression test in `test/unit/privacy/redact.test.ts`.
+
 ## Hook demonstration: deliberately broken threshold (not a defect)
 
 Hook: `.kiro/hooks/merge-property-tests.json` (`FC_NUM_RUNS=500 npx vitest run test/property/graph --reporter=dot`).
