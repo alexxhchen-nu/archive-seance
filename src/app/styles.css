@@ -202,6 +202,90 @@ footer { margin-top: 1.5rem; font-style: italic; }
   font: inherit;
 }
 
+/* T31 Three-pane séance layout + T35 Accessibility */
+header, main { max-width: 1440px; }
+
+.seance-topbar .topbar-row { justify-content: space-between; }
+.topbar-title { font-size: 1.05rem; color: var(--ink); }
+.btn-primary {
+  background: var(--accent);
+  color: #1b1612;
+  font-weight: bold;
+  border-color: var(--accent);
+}
+.onboarding-banner {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  background: #22303c;
+  border: 1px solid var(--cloud);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.seance-workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 1120px) {
+  .seance-workspace {
+    grid-template-columns: 300px minmax(420px, 1.2fr) minmax(360px, 1fr);
+  }
+}
+
+.kb-entity-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-height: 220px;
+  overflow: auto;
+}
+.kb-entity-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid #4a3d2f;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.88rem;
+}
+.kb-entity-btn.ghost { border-style: dashed; border-color: var(--muted); font-style: italic; }
+
+.ghost-card {
+  background: #251d17;
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  padding: 0.85rem;
+  margin-top: 1rem;
+}
+.ghost-card h3 { margin: 0 0 0.4rem; color: var(--accent); font-size: 1rem; }
+.ghost-quotes { padding-left: 1.1rem; font-size: 0.85rem; color: var(--muted); }
+
+/* Subtle 3s ghost breathing animation (design 7.4, disabled under reduced motion) */
+@keyframes seance-breathe {
+  0%, 100% { stroke-opacity: 0.9; }
+  50% { stroke-opacity: 0.35; }
+}
+.graph-node.ghost .ghost-ring { animation: seance-breathe 3s ease-in-out infinite; }
+
+/* NFR4 Focus rings & reduced motion */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #fff2cc;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-node.ghost .ghost-ring { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+
 
 
 

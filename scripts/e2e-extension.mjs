@@ -176,6 +176,12 @@ async function consoleDemoChecks(ctx, id) {
     );
     check('evidence: clicking evidence item jumps viewer to its page', true, `p. ${secondPage}`);
   }
+  await page.locator('[data-testid="graph-node"].ghost').first().click();
+  await page.waitForSelector('[data-testid="ghost-card"]:not([hidden])');
+  check('ghost-card: clicking ghost node opens GhostCard with thresholds', /Thresholds:/.test(await text(page, 'ghost-card-thresholds')));
+  await page.click('[data-testid="btn-ghost-confirm"]');
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid="graph-node"].ghost').length === 0, null, { timeout: 5000 });
+  check('ghost-card: Confirm same turns ghost node solid', (await page.locator('[data-testid="graph-node"].ghost').count()) === 0);
   await shot(page, 'mock-console-demo.png');
   check('demo: no page/console errors', errors.length === 0, errors.join(' | '));
   await page.close();
