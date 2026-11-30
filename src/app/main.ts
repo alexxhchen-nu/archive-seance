@@ -8,6 +8,7 @@ import { downloadPredictions, runEvalExport } from './evalExport';
 import { downloadDemoPayload, runConsoleDemo } from './consoleDemo';
 import { createGraphView } from './graph/GraphView';
 import { mountConsoleDemoPanel } from './panels/ConsoleDemoPanel';
+import { PdfViewer } from './viewer/PdfViewer';
 import type { GenerateLike } from '../ai/call';
 import { DEFAULTS } from '../config/defaults';
 import { loadPdfFromFile, loadPdfFromUrl, requestHostPermission } from '../pdf/loadPdf';
@@ -15,7 +16,15 @@ import { openPdf } from '../pdf/openPdf';
 import { clearAll, getIndex, putIndex } from '../storage/indexCache';
 
 let lastIndexed: IndexSummary | undefined;
-const remember = (p: Promise<IndexSummary>): Promise<IndexSummary> => p.then((s) => { lastIndexed = s; return s; });
+let pdfViewer: PdfViewer | undefined;
+const remember = (p: Promise<IndexSummary>): Promise<IndexSummary> =>
+  p.then(async (s) => {
+    lastIndexed = s;
+    if (pdfViewer && s.bytes) {
+      await pdfViewer.load(s.bytes, s.pageTexts, DEFAULTS).catch(() => undefined);
+    }
+    return s;
+  });
 
 function mountPdf(root: HTMLElement): void {
   const cfg = DEFAULTS;
@@ -56,12 +65,27 @@ async function boot(): Promise<void> {
     },
     onSelectNode: (n) => {
       graphSelection.textContent = `Selected node: ${n.label} (${n.type}, ${n.status}, ${n.mentions} mentions, ${n.evidenceCount} evidence)`;
+      const first = n.evidence[0];
+      if (first && pdfViewer) void pdfViewer.goTo(first);
     },
     onSelectLink: (l) => {
       graphSelection.textContent = `Selected link: ${l.label} (${l.evidenceCount} evidence)`;
+      const first = l.evidence[0];
+      if (first && pdfViewer) void pdfViewer.goTo(first);
     }
   });
   root.append(graphCard);
+
+  const viewerCard = document.createElement('section');
+  viewerCard.className = 'card';
+  viewerCard.setAttribute('aria-labelledby', 'viewer-heading');
+  viewerCard.setAttribute('data-testid', 'viewer-card');
+  const viewerHeading = document.createElement('h2');
+  viewerHeading.id = 'viewer-heading';
+  viewerHeading.textContent = 'Source PDF viewer';
+  viewerCard.append(viewerHeading);
+  pdfViewer = new PdfViewer(viewerCard);
+  root.append(viewerCard);
 
   let ctl: ProbeController & { evalModel?: () => GenerateLike; demoModel?: () => GenerateLike };
   if (import.meta.env.MODE === 'mock') {

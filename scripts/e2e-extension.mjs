@@ -159,6 +159,11 @@ async function consoleDemoChecks(ctx, id) {
   const filteredNodes = await page.locator('[data-testid="graph-node"]').count();
   check('graph: search filter narrows nodes', filteredNodes > 0 && filteredNodes < gNodes, `${filteredNodes}/${gNodes}`);
   await page.fill('[data-testid="graph-search"]', '');
+  check('viewer: shows loaded page info', /Page \d+ of \d+/.test(await text(page, 'pdf-page-info')));
+  await page.locator('[data-testid="graph-node"]').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid="pdf-highlight"]').length > 0, null, { timeout: 10000 });
+  const hiCount = await page.locator('[data-testid="pdf-highlight"]').count();
+  check('viewer: clicking graph node highlights quote in PDF', hiCount > 0, `${hiCount} rect(s)`);
   await shot(page, 'mock-console-demo.png');
   check('demo: no page/console errors', errors.length === 0, errors.join(' | '));
   await page.close();

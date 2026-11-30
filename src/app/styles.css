@@ -104,3 +104,43 @@ footer { margin-top: 1.5rem; font-style: italic; }
 .legend-badge.cloud { border-color: var(--cloud); color: var(--cloud); }
 .legend-badge.mixed { border-color: var(--accent); color: var(--accent); }
 
+.pdf-viewer-nav { margin-bottom: 0.6rem; }
+.pdf-fallback-banner {
+  background: #47331a;
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+}
+.pdf-viewer-stage {
+  background: var(--bg);
+  border: 1px solid #4a3d2f;
+  border-radius: 6px;
+  padding: 0.75rem;
+  overflow: auto;
+  max-height: 600px;
+}
+.pdf-viewer-empty { text-align: center; padding: 2rem 1rem; margin: 0; }
+.pdf-page-container { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+.pdf-canvas { display: block; }
+.pdf-highlight-layer, .pdf-text-layer { position: absolute; inset: 0; }
+.pdf-highlight-layer { pointer-events: none; }
+.pdf-highlight {
+  position: absolute;
+  background: rgba(224, 178, 90, 0.42);
+  border: 1px solid rgba(224, 178, 90, 0.9);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+.pdf-text-layer { user-select: text; }
+.pdf-text-item {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  line-height: 1;
+  overflow: hidden;
+}
+
+

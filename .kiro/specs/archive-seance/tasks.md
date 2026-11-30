@@ -45,7 +45,7 @@ Cut order if behind: design §7.4 ghost "breathing" animation (T31; a static das
 
 - [x] **T21 [11/24] Graph model** — `src/graph/toGraph.ts` (entities/relations → nodes/links with evidence counts), unit tests. Req: R8.4.
 - [x] **T22 [11/24] GraphView (D3)** — force layout, zoom/pan/drag, size by mentions, shape by type, legend, search, filters, ghost rendering (opacity formula, dashed ring), incremental update so the network grows as chunks finish. Req: R8.1–8.3, R7.4, R8.6–8.7.
-- [ ] **T23 [11/24] Viewer and highlight** — `PdfViewer.ts` (pdf.js, bundled worker), `spanMapper.ts` + property tests, `goTo({page,start,end})`, fallback banner. Req: R9.1–9.5.
+- [x] **T23 [11/24] Viewer and highlight** — `PdfViewer.ts` (pdf.js, bundled worker), `spanMapper.ts` + property tests, `goTo({page,start,end})`, fallback banner. Req: R9.1–9.5.
 - [ ] **T24 [11/24] Wire node/edge click → evidence → viewer** — Evidence panel; viewer selection → node highlight. Req: R9.1–9.6. **Milestone M2: click a node, see the source sentence highlighted.**
 - [ ] **T25 [11/25] Redaction and pseudonymization** — `redact.ts`, `pseudonymize.ts`, `payload.ts`, `outboundLog.ts` + tests/property tests. Req: R5.1–5.3, R5.5–5.6.
 - [ ] **T26 [11/25] Consent panel** — shows exact payload, rules, counts; blocks until click; session-scoped consent; re-open the last approved payload from the Outbound log without writing the text to disk. Req: R5.4, R5.7, R5.8. playbook

@@ -16,6 +16,8 @@ export interface IndexSummary {
   pageTexts: PageText[];
   chunkList: Chunk[];
   fromCache: boolean;
+  /** In-memory PDF bytes for the viewer (never persisted to IndexedDB). */
+  bytes?: Uint8Array;
 }
 
 export interface IndexCacheLike {
@@ -69,7 +71,7 @@ function summarize(
 ): IndexSummary {
   const out: IndexSummary = {
     title: pdf.title, docId: pdf.docId, pages: s.pages, chunks: chunkList.length,
-    noTextPages: s.noTextPages, pageTexts, chunkList, fromCache
+    noTextPages: s.noTextPages, pageTexts, chunkList, fromCache, bytes: pdf.bytes
   };
   if (pdf.sourceUrl !== undefined) out.sourceUrl = pdf.sourceUrl;
   return out;
