@@ -150,6 +150,15 @@ async function consoleDemoChecks(ctx, id) {
     dump.thresholds?.mergeAutoThreshold === 0.92 && dump.thresholds?.mergeGhostThreshold === 0.6);
   check('demo: JSON has solid and ghost', ents.some((e) => e.status === 'solid') && ents.some((e) => e.status === 'ghost'));
   check('demo: JSON statuses match rendered classes', ents.filter((e) => e.status === 'solid').length === solid && ents.filter((e) => e.status === 'ghost').length === ghost);
+  const gNodes = await page.locator('[data-testid="graph-node"]').count();
+  const gGhost = await page.locator('[data-testid="graph-node"].ghost').count();
+  check('graph: mock Summon renders D3 SVG nodes', gNodes === ents.length, `${gNodes} vs ${ents.length}`);
+  check('graph: ghost node rendered with dashed ring', gGhost === ghost && (await page.locator('[data-testid="graph-node"].ghost .ghost-ring').count()) === ghost);
+  check('graph: legend rendered', await page.locator('[data-testid="graph-legend"]').isVisible());
+  await page.fill('[data-testid="graph-search"]', 'Marlow');
+  const filteredNodes = await page.locator('[data-testid="graph-node"]').count();
+  check('graph: search filter narrows nodes', filteredNodes > 0 && filteredNodes < gNodes, `${filteredNodes}/${gNodes}`);
+  await page.fill('[data-testid="graph-search"]', '');
   await shot(page, 'mock-console-demo.png');
   check('demo: no page/console errors', errors.length === 0, errors.join(' | '));
   await page.close();
