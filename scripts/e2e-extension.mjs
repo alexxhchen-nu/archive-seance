@@ -164,6 +164,18 @@ async function consoleDemoChecks(ctx, id) {
   await page.waitForFunction(() => document.querySelectorAll('[data-testid="pdf-highlight"]').length > 0, null, { timeout: 10000 });
   const hiCount = await page.locator('[data-testid="pdf-highlight"]').count();
   check('viewer: clicking graph node highlights quote in PDF', hiCount > 0, `${hiCount} rect(s)`);
+  const evItems = await page.locator('[data-testid="evidence-item"]').count();
+  check('evidence: clicking graph node populates evidence panel', evItems > 0, `${evItems} item(s)`);
+  if (evItems > 1) {
+    const secondPage = await page.locator('[data-testid="evidence-item"]').nth(1).getAttribute('data-page');
+    await page.locator('[data-testid="evidence-item"]').nth(1).click();
+    await page.waitForFunction(
+      (p) => (document.querySelector('[data-testid="pdf-page-info"]')?.textContent ?? '').includes(`Page ${p} of`),
+      secondPage,
+      { timeout: 10000 }
+    );
+    check('evidence: clicking evidence item jumps viewer to its page', true, `p. ${secondPage}`);
+  }
   await shot(page, 'mock-console-demo.png');
   check('demo: no page/console errors', errors.length === 0, errors.join(' | '));
   await page.close();
