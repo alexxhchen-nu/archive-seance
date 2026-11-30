@@ -178,6 +178,31 @@ footer { margin-top: 1.5rem; font-style: italic; }
 .outbound-log-list { list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.84rem; color: var(--muted); }
 .outbound-log-list li { padding: 0.25rem 0; border-bottom: 1px solid #3c3126; }
 
+.settings-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.55rem 1rem;
+  margin: 0.75rem 0;
+}
+.setting-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.setting-row input[type="number"],
+.setting-row input[type="text"],
+.setting-row select {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+}
+
+
 
 
 
