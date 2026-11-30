@@ -71,3 +71,13 @@ Archive Séance uses the official **Firebase JS SDK (`firebase@13.4.0`, `firebas
 5. **Real Firebase AI Logic build:** Copy `.env.example` to `.env.local`, fill in your Firebase web app config (AI Logic enabled with Gemini Developer API + App Check enforced) and your registered `VITE_APPCHECK_DEBUG_TOKEN`.
 6. Run `npm run build` and load `dist/` unpacked in Chrome ≥ 139 (with Prompt API / Gemini Nano enabled for on-device runs).
 7. Open a public-archive PDF from `docs/DEMO_SOURCES.md` and run **Summon** (see `src/ai/firebase.ts` and `src/ai/call.ts` for the Firebase AI Logic call sites).
+
+---
+
+## Demo Video Description (Copy-Paste for YouTube)
+
+> **Archive Séance** — Chrome MV3 extension turning public-archive PDFs into source-linked entity networks with **Firebase AI Logic** hybrid inference (Gemini Nano on-device + Gemini cloud), deterministic PII redaction, and transparent ghost-node merging.
+>
+> - GitHub (Apache-2.0): https://github.com/alexxhchen-nu/archive-seance
+> - Demo video crafted with `video-shotcraft` by [@VincentWei93](https://x.com/VincentWei93) (Douyin: [@Vincent](https://www.douyin.com/user/MS4wLjABAAAAK1pkjBxilk2Oi_9h_vFyD-lTAu9CTlvhmOtkosDvvxg) · Xiaohongshu: [@Vincent](https://xhslink.cn/m/At9iP2d5C1V))
+
