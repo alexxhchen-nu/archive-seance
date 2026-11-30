@@ -8,6 +8,7 @@ import { downloadPredictions, runEvalExport } from './evalExport';
 import { downloadDemoPayload, runConsoleDemo } from './consoleDemo';
 import { createGraphView } from './graph/GraphView';
 import { mountConsoleDemoPanel } from './panels/ConsoleDemoPanel';
+import { createConsentPanel } from './panels/ConsentPanel';
 import { createEvidencePanel } from './panels/EvidencePanel';
 import { PdfViewer } from './viewer/PdfViewer';
 import type { GenerateLike } from '../ai/call';
@@ -16,6 +17,7 @@ import { matchSelectionToNode } from '../graph/matchSelection';
 import type { Graph } from '../graph/toGraph';
 import { loadPdfFromFile, loadPdfFromUrl, requestHostPermission } from '../pdf/loadPdf';
 import { openPdf } from '../pdf/openPdf';
+import { createOutboundLog } from '../privacy/outboundLog';
 import { clearAll, getIndex, putIndex } from '../storage/indexCache';
 import type { Mention } from '../types';
 
@@ -52,6 +54,28 @@ async function boot(): Promise<void> {
   const root = document.getElementById('app');
   if (!root) return;
   mountPdf(root);
+
+  const outboundLog = createOutboundLog();
+  const consentCard = document.createElement('section');
+  consentCard.className = 'card';
+  consentCard.setAttribute('aria-labelledby', 'consent-heading');
+  consentCard.setAttribute('data-testid', 'consent-card');
+  const consentHeading = document.createElement('h2');
+  consentHeading.id = 'consent-heading';
+  consentHeading.textContent = 'Privacy, consent & outbound log';
+  const routeChip = document.createElement('span');
+  routeChip.className = 'chip';
+  routeChip.setAttribute('data-testid', 'chip-active-route');
+  routeChip.textContent = 'Route: on-device';
+  consentCard.append(consentHeading, routeChip);
+  const consentPanel = createConsentPanel(consentCard, {
+    onReopenLast: () => outboundLog.getLastApprovedPayload(),
+    onClearLog: async () => {
+      await outboundLog.clear();
+      consentPanel.renderLog(await outboundLog.list(), false);
+    }
+  });
+  consentPanel.renderLog(await outboundLog.list(), false);
 
   const evidenceCard = document.createElement('section');
   evidenceCard.className = 'card';
@@ -106,7 +130,7 @@ async function boot(): Promise<void> {
       if (first && pdfViewer) void pdfViewer.goTo(first);
     }
   });
-  root.append(graphCard, evidenceCard);
+  root.append(graphCard, evidenceCard, consentCard);
 
   const viewerCard = document.createElement('section');
   viewerCard.className = 'card';

@@ -158,5 +158,26 @@ footer { margin-top: 1.5rem; font-style: italic; }
 .evidence-item:hover { border-color: var(--accent); }
 .evidence-item.active { border-color: var(--accent); background: #362a1d; }
 
+.consent-dialog {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+.consent-rules { margin: 0.4rem 0; padding-left: 1.2rem; font-size: 0.85rem; color: var(--muted); }
+.consent-preview {
+  max-height: 220px;
+  overflow: auto;
+  background: #14100d;
+  border: 1px solid #4a3d2f;
+  padding: 0.6rem;
+  border-radius: 4px;
+}
+.outbound-log { margin-top: 0.75rem; }
+.outbound-log-list { list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.84rem; color: var(--muted); }
+.outbound-log-list li { padding: 0.25rem 0; border-bottom: 1px solid #3c3126; }
+
+
 
 
