@@ -8,8 +8,9 @@
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square"></a>
   <img alt="Chrome Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square&logo=googlechrome&logoColor=white">
   <img alt="Firebase AI Logic hybrid inference" src="https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-FFCA28?style=flat-square&logo=firebase&logoColor=black">
-  <img alt="Tests: 36 passing (local run)" src="https://img.shields.io/badge/tests-36%20passing-brightgreen?style=flat-square">
-  <img alt="Status: T01 skeleton" src="https://img.shields.io/badge/status-T01%20skeleton-orange?style=flat-square">
+  <img alt="Tests: 805+ passing" src="https://img.shields.io/badge/tests-805%2B%20passing-brightgreen?style=flat-square">
+  <img alt="E2E: 71/71 passing" src="https://img.shields.io/badge/E2E-71%2F71%20passing-brightgreen?style=flat-square">
+  <img alt="Status: v0.1.0 (M1–M3 complete)" src="https://img.shields.io/badge/status-v0.1.0%20(M1--M3)-e0b25a?style=flat-square">
 </p>
 
 <p align="center">
@@ -21,22 +22,35 @@
   <a href=".kiro/specs/archive-seance/requirements.md">Requirements</a> ·
   <a href=".kiro/specs/archive-seance/design.md">Design</a> ·
   <a href=".kiro/specs/archive-seance/tasks.md">Task plan</a> ·
+  <a href="#demo-video">Demo video</a> ·
   <a href="#where-firebase-ai-logic-is-called">Where Firebase AI Logic is called</a> ·
   <a href="#install">Install</a>
 </p>
 
-> **Status: early.** Task T01 is done: the extension shell and one working hybrid inference call that shows whether it ran on-device or in the cloud. PDF parsing, extraction, the D3 network, and jump-to-source are specified but not built yet. See [What works today](#what-works-today).
+> **Status: v0.1.0 (Milestones M1–M3 complete).** PDF indexing + IndexedDB cache, Firebase AI Logic hybrid extraction (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE` / `ONLY_IN_CLOUD`), D3 force network (`GraphView`), embedded `pdf.js` viewer with binary-search `spanMapper` quote highlighting, transparent `GhostCard` (Confirm/Split persisted by PDF SHA-256), deterministic PII redaction + pseudonymization + Consent dialog + Outbound log, gray-zone adjudication, Remote Config + Settings panel, and the 3-pane séance UI are all implemented and verified (`805+` Vitest/PBT tests, `71/71` Playwright Chrome extension E2E checks). See [docs/DEVPOST_BUILDHYBRIDAI.md](docs/DEVPOST_BUILDHYBRIDAI.md) and [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md).
+
+## Demo Video
+
+56-second 1080p walkthrough crafted with `video-shotcraft` using real 2x Chrome extension captures (click-to-source highlighting, ghost-node confirmation, hybrid on-device/cloud split, deterministic redaction, and Kiro PBT catches):
+
+![Archive Séance 9-shot demo video overview](docs/images/demo-contact-sheet.png)
+
+> *Video crafted with `video-shotcraft` by [@VincentWei93](https://x.com/VincentWei93) (Douyin: [@Vincent](https://www.douyin.com/user/MS4wLjABAAAAK1pkjBxilk2Oi_9h_vFyD-lTAu9CTlvhmOtkosDvvxg) · Xiaohongshu: [@Vincent](https://xhslink.cn/m/At9iP2d5C1V)).*
 
 ## What you see today
 
-These screenshots come from the extension loaded into Chromium. The first three use the scripted **mock** build (a red MOCK banner is always visible), because Gemini Nano and a Firebase project are not available on the machine that took them.
+### Three-pane Séance Workspace (D3 Network + Ghost Card + Embedded `pdf.js` Highlight)
+
+![Three-pane séance workspace showing GhostCard, D3 entity network, and highlighted quote in pdf.js viewer](docs/images/screenshot-seance-workspace.png)
+
+### Hybrid Inference Probe States
+
+These probe screenshots come from the extension loaded into Chromium (`build:mock` shows a red MOCK banner; the real build without `.env.local` explains what is missing and disables AI buttons):
 
 | On-device path | Cloud fallback | Blocked, no silent cloud |
 |---|---|---|
 | ![Result badge reads Ran on-device](docs/images/screenshot-on-device.png) | ![Result badge reads Ran in cloud after a hybrid run with no on-device model](docs/images/screenshot-cloud-fallback.png) | ![Error shown when on-device only is requested and the model is unavailable](docs/images/screenshot-on-device-blocked.png) |
 | `ONLY_ON_DEVICE` ran on Gemini Nano. | `PREFER_ON_DEVICE` found no local model and ran in the cloud. | `ONLY_ON_DEVICE` fails with a message. It never falls back to the cloud. |
-
-The real build, with no Firebase config, shows what is missing and disables the AI buttons:
 
 ![Real build without Firebase config: the config chip is red and the run buttons are disabled](docs/images/screenshot-no-config.png)
 
