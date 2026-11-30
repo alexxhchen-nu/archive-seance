@@ -32,3 +32,75 @@ footer { margin-top: 1.5rem; font-style: italic; }
 .entity { border: 1px solid var(--accent); border-radius: 4px; padding: 0.4rem 0.6rem; margin: 0.4rem 0; }
 .entity.ghost { border-style: dashed; border-color: var(--muted); }
 .entity.ghost .status { font-style: italic; }
+
+.graph-toolbar { margin-bottom: 0.6rem; }
+.graph-toolbar input[type="search"],
+.graph-toolbar input[type="number"] {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+}
+.graph-toolbar input[type="number"] { width: 4rem; }
+.graph-filter-check, .graph-filter-min { font-size: 0.9rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.25rem; }
+.graph-summary { margin-left: auto; font-size: 0.85rem; }
+
+.graph-stage {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid #4a3d2f;
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 360px;
+}
+.graph-svg, .graph-canvas { display: block; width: 100%; height: 480px; cursor: grab; }
+.graph-svg:active, .graph-canvas:active { cursor: grabbing; }
+.graph-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.graph-node { cursor: pointer; outline: none; }
+.graph-node .node-body { fill: #3a2d21; stroke: var(--accent); stroke-width: 2; }
+.graph-node[data-type="org"] .node-body { fill: #26323a; }
+.graph-node.selected .node-body,
+.graph-node:focus-visible .node-body { stroke: #fff2cc; stroke-width: 3; }
+.graph-node .node-ghost-mark { fill: var(--ink); font-size: 12px; font-weight: bold; pointer-events: none; }
+.graph-node .node-label { fill: var(--ink); font-size: 12px; pointer-events: none; }
+.graph-node .node-route-badge { font-size: 9px; pointer-events: none; fill: var(--muted); }
+.graph-node .node-route-badge.route-on_device { fill: var(--ondevice); }
+.graph-node .node-route-badge.route-in_cloud { fill: var(--cloud); }
+.graph-node .node-route-badge.route-mixed { fill: var(--accent); }
+
+.graph-link { cursor: pointer; }
+.graph-link.selected .link-line { stroke: #fff2cc !important; stroke-width: 3.5 !important; }
+.graph-link .link-badge { fill: var(--muted); font-size: 9px; pointer-events: none; }
+
+.graph-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #3c3126;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.legend-group { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+.legend-title { color: var(--ink); font-weight: bold; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.25rem; }
+.legend-ghost { font-style: italic; }
+.legend-badge { border: 1px solid var(--muted); border-radius: 999px; padding: 0.05rem 0.45rem; font-size: 0.78rem; }
+.legend-badge.on-device { border-color: var(--ondevice); color: var(--ondevice); }
+.legend-badge.cloud { border-color: var(--cloud); color: var(--cloud); }
+.legend-badge.mixed { border-color: var(--accent); color: var(--accent); }
+

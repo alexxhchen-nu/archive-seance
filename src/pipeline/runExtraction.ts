@@ -42,6 +42,8 @@ export interface ExtractionDeps {
   env: () => Env;
   store?: MentionSink;
   onProgress?: (p: ExtractionProgress) => void;
+  /** Called after each local chunk yields mentions/relations so the graph can grow incrementally (R8.7). */
+  onChunkResult?: (partial: { mentions: Mention[]; relations: RelationCandidate[] }) => void;
   /** Receives every log entry as it is made, including the one for a call that aborts the run. */
   onLog?: (e: InferenceLogEntry) => void;
   signal?: AbortSignal;
@@ -198,6 +200,7 @@ export async function runExtraction(input: ExtractionInput, deps: ExtractionDeps
       continue;
     }
     await collect(chunk, text, chunkText, r.value, r.source);
+    deps.onChunkResult?.({ mentions: [...result.mentions], relations: [...result.relations] });
     finish(chunk, 'local');
   }
 

@@ -6,6 +6,7 @@ import { loadAndIndex } from './loadAndIndex';
 import type { IndexSummary } from './loadAndIndex';
 import { downloadPredictions, runEvalExport } from './evalExport';
 import { downloadDemoPayload, runConsoleDemo } from './consoleDemo';
+import { createGraphView } from './graph/GraphView';
 import { mountConsoleDemoPanel } from './panels/ConsoleDemoPanel';
 import type { GenerateLike } from '../ai/call';
 import { DEFAULTS } from '../config/defaults';
@@ -36,6 +37,32 @@ async function boot(): Promise<void> {
   const root = document.getElementById('app');
   if (!root) return;
   mountPdf(root);
+
+  const graphCard = document.createElement('section');
+  graphCard.className = 'card';
+  graphCard.setAttribute('aria-labelledby', 'graph-heading');
+  graphCard.setAttribute('data-testid', 'graph-card');
+  const graphHeading = document.createElement('h2');
+  graphHeading.id = 'graph-heading';
+  graphHeading.textContent = 'Entity network';
+  const graphSelection = document.createElement('p');
+  graphSelection.className = 'meta';
+  graphSelection.setAttribute('data-testid', 'graph-selection');
+  graphCard.append(graphHeading, graphSelection);
+  const graphView = createGraphView(graphCard, {
+    thresholds: {
+      mergeAutoThreshold: DEFAULTS.mergeAutoThreshold,
+      mergeGhostThreshold: DEFAULTS.mergeGhostThreshold
+    },
+    onSelectNode: (n) => {
+      graphSelection.textContent = `Selected node: ${n.label} (${n.type}, ${n.status}, ${n.mentions} mentions, ${n.evidenceCount} evidence)`;
+    },
+    onSelectLink: (l) => {
+      graphSelection.textContent = `Selected link: ${l.label} (${l.evidenceCount} evidence)`;
+    }
+  });
+  root.append(graphCard);
+
   let ctl: ProbeController & { evalModel?: () => GenerateLike; demoModel?: () => GenerateLike };
   if (import.meta.env.MODE === 'mock') {
     const { createMockController } = await import('../ai/mock/mockFirebase');
@@ -60,7 +87,8 @@ async function boot(): Promise<void> {
       onStatus('Extracting on-device…');
       return runConsoleDemo(lastIndexed, {
         cfg: DEFAULTS, model: demoModel(),
-        env: () => ({ localAvailability: availability, online: navigator.onLine, localChunksUsed: 0 })
+        env: () => ({ localAvailability: availability, online: navigator.onLine, localChunksUsed: 0 }),
+        onGraphUpdate: (g) => graphView.update(g)
       });
     },
     download: (p) => downloadDemoPayload(p)

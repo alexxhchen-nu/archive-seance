@@ -43,10 +43,16 @@ describe('console demo on harbor-eval-minutes.pdf with the mock demo script', ()
     await doc.destroy();
     const chunkList = chunkPages(pageTexts, DEFAULTS.routeLocalMaxChunkChars);
     const model = fakeModel((prompt) => ({ text: demoExtractionText(prompt), source: 'on_device' }));
+    const snapshots: number[] = [];
     const p = await runConsoleDemo({ docId: 'doc', pageTexts, chunkList }, {
-      cfg: DEFAULTS, model, env: () => ({ localAvailability: 'available', online: false, localChunksUsed: 0 })
+      cfg: DEFAULTS,
+      model,
+      env: () => ({ localAvailability: 'available', online: false, localChunksUsed: 0 }),
+      onGraphUpdate: (g) => snapshots.push(g.nodes.length)
     });
     expect(p.droppedUnanchored).toBe(0);
+    expect(snapshots.length).toBeGreaterThanOrEqual(2);
+    expect(snapshots[snapshots.length - 1]).toBe(p.entities.length);
     expect(p.entities.flatMap((e) => e.evidence)).toHaveLength(DEMO_SCRIPT.entities.length);
     expect(p.relations).toHaveLength(1);
     const marlow = p.entities.find((e) => e.members.includes('E. Marlow'));

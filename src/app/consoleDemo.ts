@@ -4,6 +4,8 @@ import type { Config } from '../config/defaults';
 import { ghostOpacity } from '../graph/confidence';
 import type { MergeThresholds } from '../graph/confidence';
 import { buildEntities } from '../graph/merge';
+import { toGraph } from '../graph/toGraph';
+import type { Graph } from '../graph/toGraph';
 import { runExtraction } from '../pipeline/runExtraction';
 import type { ExtractionResult } from '../pipeline/runExtraction';
 import type { Chunk, EntityType, ExtractionRelationLabel, PageText, ScoreBreakdown } from '../types';
@@ -72,15 +74,28 @@ export interface DemoRunDeps {
   /** On-device model (only_on_device). */
   model: GenerateLike;
   env: () => Env;
+  /** Called after each chunk (and at run completion) so GraphView grows incrementally (R8.7). */
+  onGraphUpdate?: (graph: Graph) => void;
 }
 
 /** Runs runExtraction (local route only, cloud disabled) on an indexed document, then builds the payload. */
 export async function runConsoleDemo(doc: { docId: string; pageTexts: PageText[]; chunkList: Chunk[] }, deps: DemoRunDeps): Promise<DemoPayload> {
   const cfg = { ...deps.cfg, cloudEnabled: false };
+  const emitGraph = (mentions: ExtractionResult['mentions'], relations: ExtractionResult['relations']): void => {
+    if (!deps.onGraphUpdate) return;
+    const entities = buildEntities(mentions, { cfg });
+    deps.onGraphUpdate(toGraph(entities, mentions, relations));
+  };
   const result = await runExtraction(
     { docId: doc.docId, sensitivity: 'public', pages: doc.pageTexts, chunks: doc.chunkList },
-    { cfg, model: deps.model, env: deps.env }
+    {
+      cfg,
+      model: deps.model,
+      env: deps.env,
+      onChunkResult: ({ mentions, relations }) => emitGraph(mentions, relations)
+    }
   );
+  emitGraph(result.mentions, result.relations);
   return buildDemoPayload(doc.docId, result, cfg);
 }
 
