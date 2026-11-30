@@ -58,11 +58,11 @@ Cut order if behind: design §7.4 ghost "breathing" animation (T31; a static das
 
 Note: 11/26 is US Thanksgiving; this plan still assumes a reduced day. The playbook asks for a full Halloween-style UI day — if time is short, keep T31–T33 (Summon, theme, ghost card, offline / no-Nano states) and move T34/T35 to 11/27 morning; R14 stays cut-first.
 
-- [ ] **T31 [11/26] Layout and theme** — three-pane layout, Halloween / séance theme (parchment, planchette ring, breathing ghosts), status chips (on-device, cloud, App Check, config), run summary. Req: R8.8, R12.5, R10.6, R11.4. playbook
-- [ ] **T32 [11/26] Ghost interaction** — ghost detail card with score breakdown, current thresholds and their source, Confirm/Split/Not sure, persistence via `MergeDecision`. Req: R7.6–7.7, R7.9. playbook
-- [ ] **T33 [11/26] Sensitivity, Summon, and onboarding** — primary **Summon** button (also the `initializeDeviceModel` gesture); document sensitivity switch; "Enable on-device AI" button; blocked-state UI for sensitive docs; no-Nano offer-to-continue on **public** docs; offline run that still finishes the local network. Req: R3.8, R4.11, R12.1–12.4, NFR1. playbook
+- [x] **T31 [11/26] Layout and theme** — three-pane layout, Halloween / séance theme (parchment, planchette ring, breathing ghosts), status chips (on-device, cloud, App Check, config), run summary. Req: R8.8, R12.5, R10.6, R11.4. playbook
+- [x] **T32 [11/26] Ghost interaction** — ghost detail card with score breakdown, current thresholds and their source, Confirm/Split/Not sure, persistence via `MergeDecision`. Req: R7.6–7.7, R7.9. playbook
+- [x] **T33 [11/26] Sensitivity, Summon, and onboarding** — primary **Summon** button (also the `initializeDeviceModel` gesture); document sensitivity switch; "Enable on-device AI" button; blocked-state UI for sensitive docs; no-Nano offer-to-continue on **public** docs; offline run that still finishes the local network. Req: R3.8, R4.11, R12.1–12.4, NFR1. playbook
 - [ ] **T34 [11/26] OCR (CUT-FIRST, only if T30 = go)** — `Recognize this page` via image part through the router. Req: R14.
-- [ ] **T35 [11/26] Accessibility pass** — keyboard node list, focus rings, reduced motion, contrast. Req: NFR4.
+- [x] **T35 [11/26] Accessibility pass** — keyboard node list, focus rings, reduced motion, contrast. Req: NFR4.
 
 ## Phase 4 — Freeze and test (Fri 11/27)
 

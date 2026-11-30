@@ -8,7 +8,7 @@ import { toGraph } from '../graph/toGraph';
 import type { Graph } from '../graph/toGraph';
 import { runExtraction } from '../pipeline/runExtraction';
 import type { ExtractionResult } from '../pipeline/runExtraction';
-import type { Chunk, EntityType, ExtractionRelationLabel, PageText, ScoreBreakdown } from '../types';
+import type { Chunk, Entity, EntityType, ExtractionRelationLabel, MergeDecision, PageText, ScoreBreakdown } from '../types';
 
 /** T20 console demo dump: entities after T17 extraction + T18 merge. Only names, pages and anchored quotes. */
 export const DEMO_SCHEMA = 'archive-seance/console-demo@1';
@@ -41,10 +41,13 @@ export interface DemoPayload {
 
 /** Pure view-model: buildEntities over the pipeline's mentions, solid/ghost from the design thresholds. */
 export function buildDemoPayload(
-  docId: string, result: Pick<ExtractionResult, 'mentions' | 'relations' | 'chunks' | 'droppedUnanchored'>, cfg: MergeThresholds
+  docId: string,
+  result: Pick<ExtractionResult, 'mentions' | 'relations' | 'chunks' | 'droppedUnanchored'>,
+  cfg: MergeThresholds,
+  decisions?: readonly MergeDecision[]
 ): DemoPayload {
   const byId = new Map(result.mentions.map((m) => [m.id, m]));
-  const entities = buildEntities(result.mentions, { cfg }).map((e): DemoEntity => {
+  const entities = buildEntities(result.mentions, { cfg, ...(decisions ? { decisions } : {}) }).map((e): DemoEntity => {
     const ms = e.mentionIds.flatMap((id) => byId.get(id) ?? []);
     const out: DemoEntity = {
       id: e.id, label: e.label, type: e.type, status: e.status, confidence: e.confidence,
@@ -74,8 +77,15 @@ export interface DemoRunDeps {
   /** On-device model (only_on_device). */
   model: GenerateLike;
   env: () => Env;
+  /** Persisted user Confirm/Split decisions for this PDF hash (R7.7). */
+  decisions?: readonly MergeDecision[];
   /** Called after each chunk (and at run completion) so GraphView grows incrementally (R8.7). */
-  onGraphUpdate?: (graph: Graph, mentions: ExtractionResult['mentions']) => void;
+  onGraphUpdate?: (
+    graph: Graph,
+    mentions: ExtractionResult['mentions'],
+    entities: Entity[],
+    relations: ExtractionResult['relations']
+  ) => void;
 }
 
 /** Runs runExtraction (local route only, cloud disabled) on an indexed document, then builds the payload. */
@@ -83,8 +93,8 @@ export async function runConsoleDemo(doc: { docId: string; pageTexts: PageText[]
   const cfg = { ...deps.cfg, cloudEnabled: false };
   const emitGraph = (mentions: ExtractionResult['mentions'], relations: ExtractionResult['relations']): void => {
     if (!deps.onGraphUpdate) return;
-    const entities = buildEntities(mentions, { cfg });
-    deps.onGraphUpdate(toGraph(entities, mentions, relations), mentions);
+    const entities = buildEntities(mentions, { cfg, ...(deps.decisions ? { decisions: deps.decisions } : {}) });
+    deps.onGraphUpdate(toGraph(entities, mentions, relations), mentions, entities, relations);
   };
   const result = await runExtraction(
     { docId: doc.docId, sensitivity: 'public', pages: doc.pageTexts, chunks: doc.chunkList },
@@ -96,7 +106,7 @@ export async function runConsoleDemo(doc: { docId: string; pageTexts: PageText[]
     }
   );
   emitGraph(result.mentions, result.relations);
-  return buildDemoPayload(doc.docId, result, cfg);
+  return buildDemoPayload(doc.docId, result, cfg, deps.decisions);
 }
 
 /** Saves the demo payload as a JSON download. */
