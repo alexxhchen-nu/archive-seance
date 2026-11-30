@@ -10,6 +10,7 @@
   <img alt="Firebase AI Logic hybrid inference" src="https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-FFCA28?style=flat-square&logo=firebase&logoColor=black">
   <img alt="Tests: 805+ passing" src="https://img.shields.io/badge/tests-805%2B%20passing-brightgreen?style=flat-square">
   <img alt="E2E: 71/71 passing" src="https://img.shields.io/badge/E2E-71%2F71%20passing-brightgreen?style=flat-square">
+  <a href="https://devpost.com/software/archive-seance"><img alt="Devpost: #BuildHybridAI" src="https://img.shields.io/badge/Devpost-%23BuildHybridAI-003E54?style=flat-square&logo=devpost&logoColor=white"></a>
   <img alt="Status: v0.1.0 (M1–M3 complete)" src="https://img.shields.io/badge/status-v0.1.0%20(M1--M3)-e0b25a?style=flat-square">
 </p>
 
@@ -19,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="https://devpost.com/software/archive-seance">Devpost</a> ·
   <a href=".kiro/specs/archive-seance/requirements.md">Requirements</a> ·
   <a href=".kiro/specs/archive-seance/design.md">Design</a> ·
   <a href=".kiro/specs/archive-seance/tasks.md">Task plan</a> ·
@@ -27,13 +29,13 @@
   <a href="#install">Install</a>
 </p>
 
-> **Status: v0.1.0 (Milestones M1–M3 complete).** PDF indexing + IndexedDB cache, Firebase AI Logic hybrid extraction (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE` / `ONLY_IN_CLOUD`), D3 force network (`GraphView`), embedded `pdf.js` viewer with binary-search `spanMapper` quote highlighting, transparent `GhostCard` (Confirm/Split persisted by PDF SHA-256), deterministic PII redaction + pseudonymization + Consent dialog + Outbound log, gray-zone adjudication, Remote Config + Settings panel, and the 3-pane séance UI are all implemented and verified (`805+` Vitest/PBT tests, `71/71` Playwright Chrome extension E2E checks). See [docs/DEVPOST_BUILDHYBRIDAI.md](docs/DEVPOST_BUILDHYBRIDAI.md) and [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md).
+> **Status: v0.1.0 (Milestones M1–M3 complete).** PDF indexing + IndexedDB cache, Firebase AI Logic hybrid extraction (`ONLY_ON_DEVICE` / `PREFER_ON_DEVICE` / `ONLY_IN_CLOUD`), D3 force network (`GraphView`), embedded `pdf.js` viewer with binary-search `spanMapper` quote highlighting, transparent `GhostCard` (Confirm/Split persisted by PDF SHA-256), deterministic PII redaction + pseudonymization + Consent dialog + Outbound log, gray-zone adjudication, Remote Config + Settings panel, and the 3-pane séance UI are all implemented and verified (`805+` Vitest/PBT tests, `71/71` Playwright Chrome extension E2E checks). See [Devpost (#BuildHybridAI)](https://devpost.com/software/archive-seance), [docs/DEVPOST_BUILDHYBRIDAI.md](docs/DEVPOST_BUILDHYBRIDAI.md), and [docs/KIRO_USAGE.md](docs/KIRO_USAGE.md).
 
 ## Demo Video
 
-56-second 1080p walkthrough crafted with `video-shotcraft` using real 2x Chrome extension captures (click-to-source highlighting, ghost-node confirmation, hybrid on-device/cloud split, deterministic redaction, and Kiro PBT catches):
+56-second 1080p walkthrough crafted with `video-shotcraft` using real 2x Chrome extension captures (click-to-source highlighting, ghost-node confirmation, hybrid on-device/cloud split, deterministic redaction, and Kiro PBT catches) — [**Watch on Devpost →**](https://devpost.com/software/archive-seance)
 
-![Archive Séance 9-shot demo video overview](docs/images/demo-contact-sheet.png)
+[![Archive Séance 9-shot demo video overview](docs/images/demo-contact-sheet.png)](https://devpost.com/software/archive-seance)
 
 > *Video crafted with `video-shotcraft` by [@VincentWei93](https://x.com/VincentWei93) (Douyin: [@Vincent](https://www.douyin.com/user/MS4wLjABAAAAK1pkjBxilk2Oi_9h_vFyD-lTAu9CTlvhmOtkosDvvxg) · Xiaohongshu: [@Vincent](https://xhslink.cn/m/At9iP2d5C1V)).*
 
