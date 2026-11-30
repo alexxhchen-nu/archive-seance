@@ -42,3 +42,18 @@ export function buildCrossPagePrompt(pairs: readonly CrossPagePromptPair[]): str
   return [...CROSS_PAGE_RULES, '', ...blocks].join('\n');
 }
 
+/** Design 5.5 gray-zone merge verdict prompt (T28, R7.1, R7.8). */
+export function buildVerdictPrompt(nameA: string, contextA: string, nameB: string, contextB: string): string {
+  return [
+    'Decide whether the two mentions below refer to the same real-world entity.',
+    'Return JSON matching the schema with verdict: "same", "different", or "unsure". Do not guess.',
+    '',
+    `A: ${nameA}`,
+    `Context A: <<<${contextA}>>>`,
+    '',
+    `B: ${nameB}`,
+    `Context B: <<<${contextB}>>>`
+  ].join('\n');
+}
+
+

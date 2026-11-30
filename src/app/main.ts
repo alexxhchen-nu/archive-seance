@@ -10,9 +10,11 @@ import { createGraphView } from './graph/GraphView';
 import { mountConsoleDemoPanel } from './panels/ConsoleDemoPanel';
 import { createConsentPanel } from './panels/ConsentPanel';
 import { createEvidencePanel } from './panels/EvidencePanel';
+import { createSettingsPanel } from './panels/SettingsPanel';
 import { PdfViewer } from './viewer/PdfViewer';
 import type { GenerateLike } from '../ai/call';
 import { DEFAULTS } from '../config/defaults';
+import type { Config } from '../config/defaults';
 import { matchSelectionToNode } from '../graph/matchSelection';
 import type { Graph } from '../graph/toGraph';
 import { loadPdfFromFile, loadPdfFromUrl, requestHostPermission } from '../pdf/loadPdf';
@@ -54,6 +56,8 @@ async function boot(): Promise<void> {
   const root = document.getElementById('app');
   if (!root) return;
   mountPdf(root);
+
+  let activeCfg: Config = { ...DEFAULTS };
 
   const outboundLog = createOutboundLog();
   const consentCard = document.createElement('section');
@@ -104,8 +108,8 @@ async function boot(): Promise<void> {
   graphCard.append(graphHeading, graphSelection);
   const graphView = createGraphView(graphCard, {
     thresholds: {
-      mergeAutoThreshold: DEFAULTS.mergeAutoThreshold,
-      mergeGhostThreshold: DEFAULTS.mergeGhostThreshold
+      mergeAutoThreshold: activeCfg.mergeAutoThreshold,
+      mergeGhostThreshold: activeCfg.mergeGhostThreshold
     },
     onSelectNode: (n) => {
       graphSelection.textContent = `Selected node: ${n.label} (${n.type}, ${n.status}, ${n.mentions} mentions, ${n.evidenceCount} evidence)`;
@@ -130,7 +134,27 @@ async function boot(): Promise<void> {
       if (first && pdfViewer) void pdfViewer.goTo(first);
     }
   });
-  root.append(graphCard, evidenceCard, consentCard);
+
+  const settingsCard = document.createElement('section');
+  settingsCard.className = 'card';
+  settingsCard.setAttribute('aria-labelledby', 'settings-heading');
+  settingsCard.setAttribute('data-testid', 'settings-card');
+  const settingsHeading = document.createElement('h2');
+  settingsHeading.id = 'settings-heading';
+  settingsHeading.textContent = 'Thresholds & routing settings';
+  settingsCard.append(settingsHeading);
+  const settingsPanel = createSettingsPanel(settingsCard, {
+    onChange: (cfg) => {
+      activeCfg = cfg;
+      graphView.setThresholds({
+        mergeAutoThreshold: cfg.mergeAutoThreshold,
+        mergeGhostThreshold: cfg.mergeGhostThreshold
+      });
+    }
+  });
+  await settingsPanel.load();
+
+  root.append(graphCard, evidenceCard, consentCard, settingsCard);
 
   const viewerCard = document.createElement('section');
   viewerCard.className = 'card';
@@ -176,7 +200,7 @@ async function boot(): Promise<void> {
       onStatus('Extracting on-device…');
       evidencePanel.clear();
       return runConsoleDemo(lastIndexed, {
-        cfg: DEFAULTS, model: demoModel(),
+        cfg: activeCfg, model: demoModel(),
         env: () => ({ localAvailability: availability, online: navigator.onLine, localChunksUsed: 0 }),
         onGraphUpdate: (g, ms) => {
           latestGraph = g;
