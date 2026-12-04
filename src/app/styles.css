@@ -305,3 +305,18 @@ summary:focus-visible {
 
 
 
+.topbar-status-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.topbar-status-row > p {
+  margin: 0;
+}
+.topbar-progress {
+  display: inline-flex;
+  align-items: center;
+}
+.topbar-progress[hidden] {
+  display: none;
+}

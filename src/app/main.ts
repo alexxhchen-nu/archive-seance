@@ -321,7 +321,7 @@ async function boot(): Promise<void> {
 
   root.append(consentCard, settingsCard);
 
-  const runSummonPipeline = async (onStatus: (msg: string) => void) => {
+  const summonPipeline = async (onStatus: (msg: string) => void) => {
     if (!base.firebaseOk || !demoModel) throw new Error('Firebase config missing: copy .env.example to .env.local and rebuild');
     if (!lastIndexed) throw new Error('Open a PDF before you Summon.');
     activeDecisions = await decisionStore.getDecisions(lastIndexed.docId);
@@ -329,10 +329,14 @@ async function boot(): Promise<void> {
     let { availability } = await base.probeAvailability();
     if (availability === 'downloadable' || availability === 'downloading') {
       onStatus('Preparing on-device model…');
-      await base.enableDevice((p) => onStatus(`Downloading on-device model: ${Math.round(p * 100)}%`));
+      await base.enableDevice((p) => {
+        topBar.setProgress(p);
+        onStatus(`Downloading on-device model: ${Math.round(p * 100)}%`);
+      });
       ({ availability } = await base.probeAvailability());
     }
     topBar.update({ availability });
+    topBar.setProgress(null);
     onStatus('Extracting on-device…');
     evidencePanel.clear();
     ghostCard.hide();
@@ -341,6 +345,7 @@ async function boot(): Promise<void> {
       model: demoModel(),
       decisions: activeDecisions,
       env: () => ({ localAvailability: availability, online: navigator.onLine, localChunksUsed: 0 }),
+      onProgress: ({ done, total }) => topBar.setProgress(total > 0 ? done / total : null),
       onGraphUpdate: (g, ms, ents, rels) => {
         latestGraph = g;
         latestMentions = ms;
@@ -356,6 +361,14 @@ async function boot(): Promise<void> {
         `chunks local ${payload.chunks.local}/${payload.chunks.total} · pending cloud ${payload.chunks.pendingCloud}`
     });
     return payload;
+  };
+
+  const runSummonPipeline = async (onStatus: (msg: string) => void) => {
+    try {
+      return await summonPipeline(onStatus);
+    } finally {
+      topBar.clearProgress();
+    }
   };
 
   summonRef.run = async () => {

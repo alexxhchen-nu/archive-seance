@@ -1,7 +1,7 @@
 import type { Config } from '../../config/defaults';
 import type { IndexSummary } from '../loadAndIndex';
 import { PdfLoadError } from '../../pdf/loadPdf';
-import { mountOrbitLoader } from '../OrbitLoader';
+import { mountDotMatrixIndicator } from '../DotMatrixIndicator';
 
 export interface OpenPdfController {
   cfg: Pick<Config, 'maxPdfMegabytes'>;
@@ -38,7 +38,7 @@ export function mountOpenPdfPanel(root: HTMLElement, ctl: OpenPdfController): vo
   const loaderHost = el('span', { class: 'pdf-orbit-loader', 'data-testid': 'pdf-loader', hidden: '' });
   const status = el('p', { 'data-testid': 'pdf-status', role: 'status', 'aria-live': 'polite', class: 'meta' });
   statusRow.append(loaderHost, status);
-  const loader = mountOrbitLoader(loaderHost);
+  const loader = mountDotMatrixIndicator(loaderHost);
   const error = el('p', { 'data-testid': 'pdf-error', role: 'alert', class: 'error', hidden: '' });
   const result = el('div', { 'data-testid': 'pdf-result', hidden: '' });
   const clearBtn = el('button', { type: 'button', 'data-testid': 'btn-clear-cache' }, 'Clear cached documents');
