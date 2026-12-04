@@ -1,4 +1,5 @@
 import type { ConfigSource } from '../../config/remoteConfig';
+import { mountDotMatrixIndicator } from '../DotMatrixIndicator';
 import type { DeviceAvailability, Sensitivity } from '../../types';
 
 export interface TopBarState {
@@ -24,6 +25,9 @@ export interface TopBarHandle {
   update(patch: Partial<TopBarState>): void;
   getSensitivity(): Sensitivity;
   setBusy(busy: boolean): void;
+  /** Shows the dot-matrix indicator: a filled progress for 0..1, the indeterminate orbit for null. */
+  setProgress(value: number | null): void;
+  clearProgress(): void;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -78,6 +82,10 @@ export function createSeanceTopBar(container: HTMLElement, options: TopBarOption
   chips.append(chipDevice, chipCloud, chipAppCheck, chipConfig);
 
   const runSummary = el('p', { class: 'meta', 'data-testid': 'run-summary', role: 'status' });
+  const progressHost = el('span', { class: 'topbar-progress', 'data-testid': 'topbar-progress', hidden: '' });
+  const progress = mountDotMatrixIndicator(progressHost);
+  const statusRow = el('div', { class: 'topbar-status-row' });
+  statusRow.append(progressHost, runSummary);
 
   const blockedBanner = el(
     'div',
@@ -104,7 +112,7 @@ export function createSeanceTopBar(container: HTMLElement, options: TopBarOption
     'Offline: on-device extraction will finish locally; any cloud tasks will wait as pending-cloud.'
   );
 
-  bar.append(row1, chips, runSummary, blockedBanner, noNanoBanner, offlineNote);
+  bar.append(row1, chips, statusRow, blockedBanner, noNanoBanner, offlineNote);
   container.append(bar);
 
   function render(): void {
@@ -172,6 +180,16 @@ export function createSeanceTopBar(container: HTMLElement, options: TopBarOption
     },
     setBusy(busy: boolean): void {
       summonBtn.disabled = busy;
+    },
+    setProgress(value: number | null): void {
+      progress.show(
+        value === null
+          ? { label: 'Working' }
+          : { pattern: 'progress', value: Math.min(1, Math.max(0, value)), label: `Progress ${Math.round(value * 100)}%` }
+      );
+    },
+    clearProgress(): void {
+      progress.hide();
     }
   };
 }

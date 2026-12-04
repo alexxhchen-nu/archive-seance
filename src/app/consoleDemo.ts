@@ -7,7 +7,7 @@ import { buildEntities } from '../graph/merge';
 import { toGraph } from '../graph/toGraph';
 import type { Graph } from '../graph/toGraph';
 import { runExtraction } from '../pipeline/runExtraction';
-import type { ExtractionResult } from '../pipeline/runExtraction';
+import type { ExtractionProgress, ExtractionResult } from '../pipeline/runExtraction';
 import type { Chunk, Entity, EntityType, ExtractionRelationLabel, MergeDecision, PageText, ScoreBreakdown } from '../types';
 
 /** T20 console demo dump: entities after T17 extraction + T18 merge. Only names, pages and anchored quotes. */
@@ -73,6 +73,8 @@ export function buildDemoPayload(
 }
 
 export interface DemoRunDeps {
+  /** Called after each chunk finishes, with done/total counts. */
+  onProgress?: (p: ExtractionProgress) => void;
   cfg: Config;
   /** On-device model (only_on_device). */
   model: GenerateLike;
@@ -102,7 +104,8 @@ export async function runConsoleDemo(doc: { docId: string; pageTexts: PageText[]
       cfg,
       model: deps.model,
       env: deps.env,
-      onChunkResult: ({ mentions, relations }) => emitGraph(mentions, relations)
+      onChunkResult: ({ mentions, relations }) => emitGraph(mentions, relations),
+      ...(deps.onProgress ? { onProgress: deps.onProgress } : {})
     }
   );
   emitGraph(result.mentions, result.relations);

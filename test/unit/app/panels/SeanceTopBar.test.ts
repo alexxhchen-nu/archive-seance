@@ -39,4 +39,27 @@ describe('SeanceTopBar (T31, T33, R12.1-12.5)', () => {
     bar.update({ online: false });
     expect(root.querySelector('[data-testid="offline-note"]')?.hasAttribute('hidden')).toBe(false);
   });
+
+  it("shows the dot-matrix indicator for progress, clamps it, drops the value when indeterminate, and hides on clear", () => {
+    const root = document.createElement("div");
+    document.body.append(root);
+    const bar = createSeanceTopBar(root, { onSensitivityChange: vi.fn(), onSummon: vi.fn(), onEnableDevice: vi.fn() });
+    const host = root.querySelector<HTMLElement>("[data-testid=\"topbar-progress\"]")!;
+    expect(host.hidden).toBe(true);
+
+    bar.setProgress(0.4);
+    expect(host.hidden).toBe(false);
+    expect(host.querySelector("output")?.getAttribute("data-value")).toBe("0.4");
+    expect(host.querySelector("output")?.getAttribute("data-pattern")).toBe("progress");
+
+    bar.setProgress(7);
+    expect(host.querySelector("output")?.getAttribute("data-value")).toBe("1");
+
+    bar.setProgress(null);
+    expect(host.querySelector("output")?.hasAttribute("data-value")).toBe(false);
+    expect(host.querySelector("output")?.getAttribute("data-pattern")).toBe("orbit");
+
+    bar.clearProgress();
+    expect(host.hidden).toBe(true);
+  });
 });
