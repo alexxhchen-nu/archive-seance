@@ -38,6 +38,14 @@ export default defineConfig(({ mode }) => {
   publicDir: resolve(import.meta.dirname, 'public'),
   envDir: import.meta.dirname,
   base: './',
+  resolve: {
+    alias: {
+      '@': resolve(import.meta.dirname, 'src')
+    }
+  },
+  worker: {
+    format: 'es'
+  },
   build: {
     outDir,
     emptyOutDir: true,

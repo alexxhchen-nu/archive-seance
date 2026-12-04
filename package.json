@@ -22,13 +22,19 @@
     "check:bundle-rhc": "node scripts/check-bundle-rhc.mjs"
   },
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/react": "0.1.0-beta.23",
     "d3": "7.9.2",
     "firebase": "13.4.0",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/chrome": "0.3.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "eslint": "10.15.0",
     "fake-indexeddb": "6.2.8",
     "fast-check": "4.10.3",
