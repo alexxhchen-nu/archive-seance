@@ -1,6 +1,7 @@
 import type { Config } from '../../config/defaults';
 import type { IndexSummary } from '../loadAndIndex';
 import { PdfLoadError } from '../../pdf/loadPdf';
+import { mountOrbitLoader } from '../OrbitLoader';
 
 export interface OpenPdfController {
   cfg: Pick<Config, 'maxPdfMegabytes'>;
@@ -33,11 +34,15 @@ export function mountOpenPdfPanel(root: HTMLElement, ctl: OpenPdfController): vo
   const label = el('label', { for: 'pdf-file-input' }, 'Open local PDF');
   const input = el('input', { type: 'file', id: 'pdf-file-input', accept: 'application/pdf,.pdf', 'data-testid': 'pdf-file-input' });
   const allow = el('button', { type: 'button', 'data-testid': 'btn-allow-origin', hidden: '' });
+  const statusRow = el('div', { class: 'pdf-status-row' });
+  const loaderHost = el('span', { class: 'pdf-orbit-loader', 'data-testid': 'pdf-loader', hidden: '' });
   const status = el('p', { 'data-testid': 'pdf-status', role: 'status', 'aria-live': 'polite', class: 'meta' });
+  statusRow.append(loaderHost, status);
+  const loader = mountOrbitLoader(loaderHost);
   const error = el('p', { 'data-testid': 'pdf-error', role: 'alert', class: 'error', hidden: '' });
   const result = el('div', { 'data-testid': 'pdf-result', hidden: '' });
   const clearBtn = el('button', { type: 'button', 'data-testid': 'btn-clear-cache' }, 'Clear cached documents');
-  card.append(el('div', { class: 'controls' }), status, error, result);
+  card.append(el('div', { class: 'controls' }), statusRow, error, result);
   card.querySelector('.controls')!.append(label, input, allow, clearBtn);
   root.append(card);
 
@@ -75,6 +80,7 @@ export function mountOpenPdfPanel(root: HTMLElement, ctl: OpenPdfController): vo
   const run = async (job: () => Promise<IndexSummary>): Promise<void> => {
     clear();
     status.textContent = 'Loading PDF…';
+    loader.show();
     try {
       show(await job());
     } catch (e) {
@@ -86,6 +92,8 @@ export function mountOpenPdfPanel(root: HTMLElement, ctl: OpenPdfController): vo
         return;
       }
       showError(messageOf(e));
+    } finally {
+      loader.hide();
     }
   };
 

@@ -285,6 +285,21 @@ summary:focus-visible {
   * { scroll-behavior: auto !important; }
 }
 
+.pdf-status-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.pdf-status-row > p {
+  margin: 0;
+}
+.pdf-orbit-loader {
+  display: inline-flex;
+  align-items: center;
+}
+
+
 
 
 

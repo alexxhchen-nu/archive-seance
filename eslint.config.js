@@ -17,7 +17,8 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['src/**/*.ts', 'test/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx}'],
+    ignores: ['src/components/ui/**'],
     languageOptions: {
       globals: { ...globals.browser, ...globals.serviceworker, chrome: 'readonly' },
     },
